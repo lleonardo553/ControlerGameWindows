@@ -1,37 +1,25 @@
-# Dependencies & Build Outputs
-node_modules/
-dist/
-build/
-out/
-release/
-*.exe
-*.msi
-*.AppImage
-*.deb
-*.dmg
+# Arquivos temporários do Windows e Compilação .NET / C#
+bin/
+obj/
+*.user
+*.suo
+*.pdb
 
-# Python / Backend
+# Python (se usado apenas em testes locais)
 __pycache__/
 *.py[cod]
-*$py.class
-.venv/
-venv/
-env/
-*.spec
-*.egg-info/
 
-# Logs & OS
+# Logs e Sistema Operacional
 *.log
-npm-debug.log*
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# IDEs & Editors
+# Editores / IDEs
 .vscode/
 .idea/
 *.swp
 *.swo
 
-# Local User Profiles (Runtime overrides)
+# Perfil salvo localmente pelo usuário (não sobrescreve o padrão do repositório)
 user_profiles.local.json

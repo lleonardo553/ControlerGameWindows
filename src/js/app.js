@@ -1,5 +1,5 @@
 /**
- * ControlerGameWindows — Motor da Interface, Fácil Configuração e Menu de Testes
+ * ControlerGameWindows — Motor da Interface Standalone (Zero Node.js / Zero Instalação Extra)
  * Desenvolvedor: Leonardo Marcelino e Inteligência artificial
  * Data do começo do desenvolvimento: 27/11/2026
  *
@@ -10,6 +10,153 @@
 
 (function () {
   'use strict';
+
+  const STORAGE_KEY = 'ControlerGameWindows_Perfis_v1';
+
+  const DEFAULT_PROFILES_DATA = {
+    activeProfileId: 'padrao-xbox',
+    profiles: [
+      {
+        id: 'padrao-xbox',
+        name: 'Padrão Xbox 360 (Recomendado)',
+        description:
+          'Adapta automaticamente controles PS4 (DualShock 4), PS5 (DualSense), Switch Pro e Genéricos para o layout Xbox 360 nativo do Windows.',
+        controllerType: 'auto',
+        outputMode: 'xinput',
+        lightbarColor: '#3b82f6',
+        deadzoneLeft: 8,
+        deadzoneRight: 8,
+        sensitivityLeft: 100,
+        sensitivityRight: 100,
+        triggerDeadzone: 3,
+        vibrationStrength: 100,
+        vibrationEnabled: true,
+        invertYLeft: false,
+        invertYRight: false,
+        swapSticks: false,
+        touchpadAsMouse: true,
+        pollingRateHz: 250,
+        buttonMap: {
+          '0': 'A', '1': 'B', '2': 'X', '3': 'Y',
+          '4': 'LB', '5': 'RB', '6': 'LT', '7': 'RT',
+          '8': 'Back', '9': 'Start', '10': 'LS', '11': 'RS',
+          '12': 'DPadUp', '13': 'DPadDown', '14': 'DPadLeft', '15': 'DPadRight',
+          '16': 'Guide'
+        }
+      },
+      {
+        id: 'fps-competitivo',
+        name: 'FPS Competitivo (Zona Morta Baixa)',
+        description:
+          'Ideal para jogos de tiro. Analógico direito mais responsivo, gatilhos rápidos e vibração reduzida para maior precisão.',
+        controllerType: 'ps4',
+        outputMode: 'xinput',
+        lightbarColor: '#ef4444',
+        deadzoneLeft: 5,
+        deadzoneRight: 3,
+        sensitivityLeft: 105,
+        sensitivityRight: 120,
+        triggerDeadzone: 1,
+        vibrationStrength: 40,
+        vibrationEnabled: true,
+        invertYLeft: false,
+        invertYRight: false,
+        swapSticks: false,
+        touchpadAsMouse: false,
+        pollingRateHz: 500,
+        buttonMap: {
+          '0': 'A', '1': 'B', '2': 'X', '3': 'Y',
+          '4': 'LB', '5': 'RB', '6': 'LT', '7': 'RT',
+          '8': 'Back', '9': 'Start', '10': 'LS', '11': 'RS',
+          '12': 'DPadUp', '13': 'DPadDown', '14': 'DPadLeft', '15': 'DPadRight',
+          '16': 'Guide'
+        }
+      },
+      {
+        id: 'corrida-simulacao',
+        name: 'Corrida & Simulação',
+        description:
+          'Curva suave na direção (analógico esquerdo), curso completo nos gatilhos de acelerador/freio e vibração intensa.',
+        controllerType: 'ps5',
+        outputMode: 'xinput',
+        lightbarColor: '#10b981',
+        deadzoneLeft: 6,
+        deadzoneRight: 10,
+        sensitivityLeft: 90,
+        sensitivityRight: 100,
+        triggerDeadzone: 0,
+        vibrationStrength: 100,
+        vibrationEnabled: true,
+        invertYLeft: false,
+        invertYRight: false,
+        swapSticks: false,
+        touchpadAsMouse: true,
+        pollingRateHz: 250,
+        buttonMap: {
+          '0': 'A', '1': 'B', '2': 'X', '3': 'Y',
+          '4': 'LB', '5': 'RB', '6': 'LT', '7': 'RT',
+          '8': 'Back', '9': 'Start', '10': 'LS', '11': 'RS',
+          '12': 'DPadUp', '13': 'DPadDown', '14': 'DPadLeft', '15': 'DPadRight',
+          '16': 'Guide'
+        }
+      },
+      {
+        id: 'nintendo-invertido',
+        name: 'Nintendo Switch (Inverter A/B e X/Y)',
+        description:
+          'Corrige a posição física invertida dos botões A/B e X/Y dos controles estilo Nintendo para o padrão de PC/Xbox.',
+        controllerType: 'switch',
+        outputMode: 'xinput',
+        lightbarColor: '#f59e0b',
+        deadzoneLeft: 10,
+        deadzoneRight: 10,
+        sensitivityLeft: 100,
+        sensitivityRight: 100,
+        triggerDeadzone: 5,
+        vibrationStrength: 85,
+        vibrationEnabled: true,
+        invertYLeft: false,
+        invertYRight: false,
+        swapSticks: false,
+        touchpadAsMouse: false,
+        pollingRateHz: 125,
+        buttonMap: {
+          '0': 'B', '1': 'A', '2': 'Y', '3': 'X',
+          '4': 'LB', '5': 'RB', '6': 'LT', '7': 'RT',
+          '8': 'Back', '9': 'Start', '10': 'LS', '11': 'RS',
+          '12': 'DPadUp', '13': 'DPadDown', '14': 'DPadLeft', '15': 'DPadRight',
+          '16': 'Guide'
+        }
+      }
+    ]
+  };
+
+  const OFFICIAL_LICENSE_TEXT = [
+    'LICENÇA DE USO NÃO COMERCIAL E DISTRIBUIÇÃO EXCLUSIVA — ControlerGameWindows',
+    'Versão 1.0 — Data de início do projeto: 27/11/2026',
+    '',
+    'Copyright (c) 2026 Leonardo Marcelino e Inteligência Artificial.',
+    'Todos os direitos reservados.',
+    '',
+    '================================================================================',
+    'AVISO IMPORTANTE — PROIBIÇÃO DE VENDA E FONTES OFICIAIS DE DOWNLOAD',
+    '================================================================================',
+    'Este software ("ControlerGameWindows") é totalmente GRATUITO. É ESTRITAMENTE',
+    'PROIBIDA a venda, comercialização, aluguel, cobrança de taxas de acesso ou',
+    'qualquer forma de exploração financeira deste software, de seu código-fonte,',
+    'de seus executáveis compilados ou de versões derivadas.',
+    '',
+    'O download oficial e autorizado deste projeto deve ser realizado SOMENTE',
+    'através das seguintes fontes oficiais:',
+    '  1. Repositório Oficial no GitHub:',
+    '     https://github.com/lleonardo553/ControlerGameWindows',
+    '  2. Site Oficial do Criador:',
+    '     https://lleonardo553.netlify.app/',
+    '',
+    'Se você pagou qualquer valor por este software, você foi vítima de um golpe.',
+    'Solicite imediatamente o reembolso e baixe apenas nos endereços oficiais acima.',
+    '================================================================================'
+  ].join('\n');
 
   const BUTTON_DEFINITIONS = [
     { index: 0, ps: '✕ (Cruz)', xbox: 'A', generic: 'Botão 1 (Sul)' },
@@ -55,7 +202,7 @@
   const state = {
     adapterActive: true,
     selectedGamepadIndex: -1,
-    profilesData: { activeProfileId: 'padrao-xbox', profiles: [] },
+    profilesData: JSON.parse(JSON.stringify(DEFAULT_PROFILES_DATA)),
     listeningTargetIndex: null,
     stickTrailLeft: [],
     stickTrailRight: [],
@@ -69,10 +216,10 @@
     audioCtx: null
   };
 
-  // Utilitário de Toast
   let toastTimeout = null;
   function showToast(msg) {
     const el = document.getElementById('toast');
+    if (!el) return;
     el.textContent = msg;
     el.classList.remove('hidden');
     clearTimeout(toastTimeout);
@@ -86,7 +233,6 @@
     return found || state.profilesData.profiles[0] || null;
   }
 
-  // Navegação entre abas
   function switchTab(tabName) {
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tab === tabName);
@@ -105,26 +251,42 @@
     });
   }
 
-  // Carregar perfis e licença do servidor local
+  // Carrega perfis diretamente do armazenamento local ou API nativa do ControlerGameWindows.exe (sem Node.js)
   async function loadInitialData() {
-    try {
-      const resProf = await fetch('/api/profiles');
-      if (resProf.ok) {
-        state.profilesData = await resProf.json();
-      }
-    } catch (err) {
-      console.warn('Usando perfil em memória:', err);
-    }
+    let loaded = false;
 
     try {
-      const resLic = await fetch('/api/license');
-      if (resLic.ok) {
-        const data = await resLic.json();
-        document.getElementById('licenseViewer').textContent = data.license;
+      const savedLocal = localStorage.getItem(STORAGE_KEY);
+      if (savedLocal) {
+        const parsed = JSON.parse(savedLocal);
+        if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
+          state.profilesData = parsed;
+          loaded = true;
+        }
       }
-    } catch (_) {
-      document.getElementById('licenseViewer').textContent =
-        'Consulte o arquivo LICENSE na raiz do repositório oficial.';
+    } catch (_) {}
+
+    if (!loaded && window.location.protocol.startsWith('http')) {
+      try {
+        const resProf = await fetch('/api/profiles');
+        if (resProf.ok) {
+          state.profilesData = await resProf.json();
+        }
+      } catch (_) {}
+    }
+
+    const licenseEl = document.getElementById('licenseViewer');
+    if (licenseEl) {
+      licenseEl.textContent = OFFICIAL_LICENSE_TEXT;
+      if (window.location.protocol.startsWith('http')) {
+        try {
+          const resLic = await fetch('/api/license');
+          if (resLic.ok) {
+            const data = await resLic.json();
+            if (data.license) licenseEl.textContent = data.license;
+          }
+        } catch (_) {}
+      }
     }
 
     renderPresetsAndSelect();
@@ -136,15 +298,21 @@
 
   async function persistProfiles(toastMessage) {
     try {
-      await fetch('/api/profiles', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(state.profilesData)
-      });
-      if (toastMessage) showToast(toastMessage);
-    } catch (_) {
-      if (toastMessage) showToast(toastMessage + ' (salvo localmente)');
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.profilesData));
+    } catch (_) {}
+
+    // Se estiver rodando dentro do executável nativo ControlerGameWindows.exe, sincroniza com o motor XInput
+    if (window.location.protocol.startsWith('http')) {
+      try {
+        await fetch('/api/profiles', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state.profilesData)
+        });
+      } catch (_) {}
     }
+
+    if (toastMessage) showToast(toastMessage);
   }
 
   function renderPresetsAndSelect() {
@@ -290,26 +458,16 @@
 
     document.getElementById('saveProfileBtn').addEventListener('click', () => {
       renderPresetsAndSelect();
-      persistProfiles('Configuração salva com sucesso!');
+      persistProfiles('Configuração salva com sucesso no ControlerGameWindows!');
     });
 
     document.getElementById('resetProfileBtn').addEventListener('click', () => {
-      const p = getActiveProfile();
-      if (!p) return;
-      p.deadzoneLeft = 8;
-      p.deadzoneRight = 8;
-      p.sensitivityLeft = 100;
-      p.sensitivityRight = 100;
-      p.triggerDeadzone = 3;
-      p.invertYLeft = false;
-      p.invertYRight = false;
-      p.swapSticks = false;
-      BUTTON_DEFINITIONS.forEach((b) => {
-        p.buttonMap[String(b.index)] = b.xbox.split(' ')[0];
-      });
+      state.profilesData = JSON.parse(JSON.stringify(DEFAULT_PROFILES_DATA));
+      renderPresetsAndSelect();
       populateConfigForm();
       renderButtonRemapGrid();
-      persistProfiles('Perfil restaurado para os valores recomendados!');
+      updateHeroStats();
+      persistProfiles('Perfis restaurados para os valores recomendados!');
     });
 
     document.getElementById('invertNintendoBtn').addEventListener('click', () => {
@@ -346,7 +504,6 @@
     });
   }
 
-  // Grade de Remapeamento de Botões
   function renderButtonRemapGrid() {
     const p = getActiveProfile();
     if (!p) return;
@@ -387,7 +544,6 @@
     });
   }
 
-  // Grade de Diagnóstico na Aba de Testes
   function renderDiagnosticGrid() {
     const grid = document.getElementById('diagnosticButtonsGrid');
     grid.innerHTML = '';
@@ -403,7 +559,6 @@
     });
   }
 
-  // Simulador Interativo (Mouse no SVG + Teclado)
   function setupVirtualSimulator() {
     const toggle = document.getElementById('virtualSimToggle');
     const toolbar = document.getElementById('simToolbar');
@@ -417,7 +572,6 @@
       }
     });
 
-    // Clique / Toque nos botões do SVG
     document.querySelectorAll('.svg-interactive').forEach((el) => {
       const idx = Number(el.dataset.simBtn);
       const press = (e) => {
@@ -440,7 +594,6 @@
       el.addEventListener('touchend', release);
     });
 
-    // Teclado para mover analógicos e testar botões no Simulador
     window.addEventListener('keydown', (e) => {
       if (!state.virtualMode) return;
       if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
@@ -473,7 +626,6 @@
     state.virtualGamepad.buttons[7] = k.has('KeyE') ? 0.85 : 0;
   }
 
-  // Lista de Controles Conectados (HTML5 Gamepad API + Simulador)
   function getConnectedGamepads() {
     if (!navigator.getGamepads) return [];
     return Array.from(navigator.getGamepads()).filter(Boolean);
@@ -511,10 +663,10 @@
       dot.className = 'status-dot connected';
       title.textContent = 'Controle Físico Conectado';
       sub.textContent = activeGp.id.slice(0, 42);
-      heroRumble.textContent = hasHaptics ? 'Sim (Dual Motor Ativo)' : 'Via Driver ViGEmBus';
+      heroRumble.textContent = hasHaptics ? 'Sim (Dual Motor Ativo)' : 'Ativo no Windows';
       vibBanner.textContent = hasHaptics
         ? '✅ Controle compatível com vibração direta detectado! Use os botões abaixo para sentir os motores.'
-        : 'ℹ️ Controle detectado, mas o navegador atual não expôs o motor háptico diretamente (use o modo Desktop/ViGEmBus para vibração XInput).';
+        : 'ℹ️ Controle detectado! Se o controle tiver motores internos, use os botões abaixo para testar.';
     } else if (state.virtualMode) {
       const opt = document.createElement('option');
       opt.value = 'virtual';
@@ -561,7 +713,6 @@
     refreshGamepadList();
   });
 
-  // Processamento Matemático dos Analógicos (Zona Morta + Sensibilidade)
   function computeStickAxis(rawVal, deadzonePct, sensPct, invert) {
     const dz = Math.max(0, Math.min(0.95, deadzonePct / 100));
     if (Math.abs(rawVal) < dz) return 0;
@@ -571,7 +722,6 @@
     return Math.max(-1, Math.min(1, norm));
   }
 
-  // Desenho do Radar Circular dos Analógicos
   function drawStickRadar(canvasId, rawX, rawY, outX, outY, deadzonePct, trail) {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
@@ -584,7 +734,6 @@
 
     ctx.clearRect(0, 0, w, h);
 
-    // Grade de referência
     ctx.strokeStyle = '#1e293b';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -594,14 +743,12 @@
     ctx.lineTo(w - 8, cy);
     ctx.stroke();
 
-    // Círculo limite externo
     ctx.strokeStyle = '#334155';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Zona Morta (Deadzone) em destaque
     const dzRadius = (deadzonePct / 100) * radius;
     if (dzRadius > 0) {
       ctx.fillStyle = 'rgba(239, 68, 68, 0.14)';
@@ -613,7 +760,6 @@
       ctx.stroke();
     }
 
-    // Rastro recente do movimento
     trail.push({ x: outX, y: outY });
     if (trail.length > 35) trail.shift();
 
@@ -630,20 +776,17 @@
       ctx.stroke();
     }
 
-    // Ponto Bruto (Cinza)
     ctx.fillStyle = '#94a3b8';
     ctx.beginPath();
     ctx.arc(cx + rawX * radius, cy + rawY * radius, 4, 0, Math.PI * 2);
     ctx.fill();
 
-    // Ponto Adaptado Xbox (Azul Brilhante)
     ctx.fillStyle = '#3b82f6';
     ctx.beginPath();
     ctx.arc(cx + outX * radius, cy + outY * radius, 6.5, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Loop Principal de Leitura em 60 FPS (Botões, Gatilhos, Analógicos)
   function pollGamepadFrame() {
     const p = getActiveProfile();
     const pads = getConnectedGamepads();
@@ -675,7 +818,6 @@
       rawAxes = [...state.virtualGamepad.axes];
     }
 
-    // Modo de captura de botão na tela de Configuração Fácil
     if (state.listeningTargetIndex !== null) {
       const pressedIdx = rawButtons.findIndex((v) => v > 0.6);
       if (pressedIdx >= 0 && pressedIdx < BUTTON_DEFINITIONS.length) {
@@ -687,7 +829,6 @@
       }
     }
 
-    // Atualizar SVG, Barras de Gatilho e Diagnóstico
     let pressedCount = 0;
     for (let i = 0; i < 18; i++) {
       const val = rawButtons[i] || 0;
@@ -710,7 +851,6 @@
 
     document.getElementById('activeButtonsCounter').textContent = `Botões pressionados: ${pressedCount}`;
 
-    // Gatilhos L2/LT (6) e R2/RT (7) com Zona Morta
     const trigDz = (p?.triggerDeadzone ?? 3) / 100;
     const ltVal = rawButtons[6] > trigDz ? rawButtons[6] : 0;
     const rtVal = rawButtons[7] > trigDz ? rawButtons[7] : 0;
@@ -722,7 +862,6 @@
     document.getElementById('valRT').textContent = `${rtPct}%`;
     document.getElementById('barRT').style.width = `${rtPct}%`;
 
-    // Analógicos Esquerdo e Direito
     const dzL = p?.deadzoneLeft ?? 8;
     const dzR = p?.deadzoneRight ?? 8;
     const sensL = p?.sensitivityLeft ?? 100;
@@ -737,7 +876,6 @@
       [outLX, outLY, outRX, outRY] = [outRX, outRY, outLX, outLY];
     }
 
-    // Mover visualmente as alavancas no SVG
     const leftGroup = document.getElementById('svgStickLeftGroup');
     const rightGroup = document.getElementById('svgStickRightGroup');
     if (leftGroup) {
@@ -747,7 +885,6 @@
       rightGroup.setAttribute('transform', `translate(${(outRX * 14).toFixed(1)}, ${(outRY * 14).toFixed(1)})`);
     }
 
-    // Textos numéricos e diagnóstico de drift
     document.getElementById('rawLX').textContent = rawAxes[0].toFixed(3);
     document.getElementById('rawLY').textContent = rawAxes[1].toFixed(3);
     document.getElementById('outLX').textContent = outLX.toFixed(3);
@@ -784,9 +921,6 @@
     requestAnimationFrame(pollGamepadFrame);
   }
 
-  // =========================================================================
-  // MENU DE TESTES DE VIBRAÇÃO (Dual-Motor Haptics + Efeitos Reais de Jogos)
-  // =========================================================================
   function playSimulatedMotorBuzz(strongMag, weakMag, durationMs) {
     try {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -804,9 +938,7 @@
       gain.connect(ctx.destination);
       osc.start();
       osc.stop(ctx.currentTime + Math.min(durationMs, 1500) / 1000);
-    } catch (_) {
-      // Áudio opcional
-    }
+    } catch (_) {}
   }
 
   async function triggerVibration(leftPct, rightPct, durationMs) {
@@ -815,7 +947,6 @@
     const strongMagnitude = Math.max(0, Math.min(1, leftPct / 100));
     const weakMagnitude = Math.max(0, Math.min(1, rightPct / 100));
 
-    // Atualizar animação visual dos motores
     const box = document.getElementById('motorsVisualizerBox');
     const wheelL = document.getElementById('wheelLeft');
     const wheelR = document.getElementById('wheelRight');
@@ -828,7 +959,15 @@
       wheelR.classList.toggle('spinning', weakMagnitude > 0);
     }
 
-    // Vibrar o controle físico conectado (HTML5 Gamepad Haptics API)
+    // Se estiver conectado via ControlerGameWindows.exe (XInput nativo), envia também ao controle físico
+    if (window.location.protocol.startsWith('http')) {
+      fetch('/api/rumble', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ left: leftPct, right: rightPct, durationMs })
+      }).catch(() => {});
+    }
+
     const pads = getConnectedGamepads();
     const gp = pads.find((p) => p.index === state.selectedGamepadIndex) || pads[0];
     let vibratedHardware = false;
@@ -870,6 +1009,13 @@
   function stopAllVibration() {
     clearTimeout(state.activeRumbleTimer);
     stopVibrationVisuals();
+    if (window.location.protocol.startsWith('http')) {
+      fetch('/api/rumble', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ left: 0, right: 0, durationMs: 0 })
+      }).catch(() => {});
+    }
     const pads = getConnectedGamepads();
     const gp = pads.find((p) => p.index === state.selectedGamepadIndex) || pads[0];
     if (gp && gp.vibrationActuator && typeof gp.vibrationActuator.reset === 'function') {
@@ -909,7 +1055,6 @@
       showToast('Vibração interrompida.');
     });
 
-    // Padrões pré-programados de jogos
     document.querySelectorAll('.pattern-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const pattern = btn.dataset.pattern;
@@ -936,7 +1081,6 @@
     });
   }
 
-  // Inicialização Geral
   document.addEventListener('DOMContentLoaded', async () => {
     setupNavigation();
     bindConfigControls();
