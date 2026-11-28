@@ -1,0 +1,35 @@
+name: Gerar Executavel Windows (ControlerGameWindows.exe)
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - name: Baixar codigo do repositorio oficial
+        uses: actions/checkout@v4
+
+      - name: Compilar ControlerGameWindows.exe nativo (Zero Node.js)
+        shell: cmd
+        run: |
+          "%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ /out:ControlerGameWindows.exe /r:System.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll app-windows\ControlerGameWindows.cs
+
+      - name: Empacotar pasta portatil pronta para Windows
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path dist\ControlerGameWindows | Out-Null
+          Copy-Item ControlerGameWindows.exe dist\ControlerGameWindows\
+          Copy-Item ControlerGameWindows.bat dist\ControlerGameWindows\
+          Copy-Item LICENSE dist\ControlerGameWindows\
+          Copy-Item README.md dist\ControlerGameWindows\
+          Copy-Item -Recurse src dist\ControlerGameWindows\src
+          Copy-Item -Recurse app-windows dist\ControlerGameWindows\app-windows
+
+      - name: Publicar artefato ControlerGameWindows Portatil (.zip)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ControlerGameWindows-Windows-Portatil
+          path: dist/ControlerGameWindows
