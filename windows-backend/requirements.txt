@@ -1,0 +1,4 @@
+# Dependências do motor nativo de emulação XInput para Windows 10 / 11
+pygame>=2.6.0
+vgamepad>=0.1.0
+hidapi>=0.14.0

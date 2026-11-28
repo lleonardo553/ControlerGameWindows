@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ControlerGameWindows — Adaptador de Controle para Windows</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Barra de Aviso Oficial Anti-Venda -->
+  <div class="license-banner">
+    <span class="badge-free">100% GRATUITO • PROIBIDA A VENDA</span>
+    <span>
+      Baixe somente nas fontes oficiais:
+      <a href="https://github.com/lleonardo553/ControlerGameWindows" target="_blank" rel="noopener noreferrer">GitHub Oficial</a>
+      ou
+      <a href="https://lleonardo553.netlify.app/" target="_blank" rel="noopener noreferrer">Site do Criador</a>
+    </span>
+  </div>
+
+  <div class="app-layout">
+    <!-- Menu Lateral -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="10" fill="url(#gradBrand)" />
+            <path d="M10.5 15.5C8.5 15.5 7 17.3 7 19.8C7 22.8 8.8 25 10.8 25C12.2 25 13.1 23.8 14.3 22.5H21.7C22.9 23.8 23.8 25 25.2 25C27.2 25 29 22.8 29 19.8C29 17.3 27.5 15.5 25.5 15.5H10.5Z" stroke="white" stroke-width="2.1" stroke-linejoin="round"/>
+            <path d="M12 18.2V21.2M10.5 19.7H13.5" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="23.2" cy="18.7" r="1.1" fill="white"/>
+            <circle cx="25.2" cy="20.5" r="1.1" fill="white"/>
+            <defs>
+              <linearGradient id="gradBrand" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#2563EB"/>
+                <stop offset="1" stop-color="#7C3AED"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">ControlerGame<span>Windows</span></h1>
+          <p class="brand-sub">Adaptador XInput Fácil • PT-BR</p>
+        </div>
+      </div>
+
+      <!-- Status Rápido do Controle -->
+      <div class="connection-card" id="sidebarConnectionCard">
+        <div class="status-dot disconnected" id="statusDot"></div>
+        <div class="conn-text">
+          <strong id="connTitle">Aguardando Controle</strong>
+          <small id="connSubtitle">Conecte USB/Bluetooth ou ative o Simulador</small>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Menu Principal">
+        <button class="nav-btn active" data-tab="painel">
+          <span class="nav-ico">⚡</span>
+          <span>Início Rápido</span>
+        </button>
+        <button class="nav-btn" data-tab="configuracao">
+          <span class="nav-ico">🛠️</span>
+          <span>Fácil Configuração</span>
+        </button>
+        <button class="nav-btn" data-tab="testes">
+          <span class="nav-ico">🎮</span>
+          <span>Teste de Botões & Analógicos</span>
+        </button>
+        <button class="nav-btn" data-tab="vibracao">
+          <span class="nav-ico">📳</span>
+          <span>Teste de Vibração</span>
+        </button>
+        <button class="nav-btn" data-tab="sobre">
+          <span class="nav-ico">🛡️</span>
+          <span>Sobre & Licença</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <label class="sim-toggle" title="Permite testar todos os botões, analógicos e vibração mesmo sem um controle físico plugado agora">
+          <input type="checkbox" id="virtualSimToggle" />
+          <span class="slider"></span>
+          <span class="sim-label">Modo Controle Simulado</span>
+        </label>
+        <div class="dev-credit">
+          <span>Por <strong>Leonardo Marcelino</strong> &amp; IA</span>
+          <small>Início: 27/11/2026 • v1.0.0</small>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Conteúdo Principal -->
+    <main class="main-content">
+      <!-- Cabeçalho Superior -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <label for="controllerSelect" class="sr-only">Selecionar Controle</label>
+          <select id="controllerSelect" class="select-control">
+            <option value="-1">🔍 Nenhum controle físico detectado (Pressione qualquer botão no controle)</option>
+          </select>
+        </div>
+        <div class="topbar-right">
+          <div class="profile-pill">
+            <span>Perfil Ativo:</span>
+            <select id="quickProfileSelect" class="select-compact"></select>
+          </div>
+          <button id="adapterToggleBtn" class="btn btn-primary">
+            <span id="adapterStateIcon">▶</span>
+            <span id="adapterStateText">Adaptação Xbox: Ativa</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ABA 1: INÍCIO RÁPIDO / PAINEL -->
+      <section class="tab-panel active" id="tab-painel">
+        <div class="hero-card">
+          <div class="hero-info">
+            <span class="tag-pill">Estilo DS4Windows • Simplificado em Português</span>
+            <h2>Conecte qualquer controle e jogue no Windows sem dor de cabeça</h2>
+            <p>
+              Adapte controles de <strong>PS4 (DualShock 4)</strong>, <strong>PS5 (DualSense)</strong>,
+              <strong>Nintendo Switch Pro</strong> e <strong>Gamepads USB/Bluetooth genéricos</strong>
+              em um controle <strong>Xbox 360 (XInput)</strong> reconhecido instantaneamente pelos jogos do Windows.
+            </p>
+            <div class="hero-actions">
+              <button class="btn btn-accent" data-goto="testes">🎮 Abrir Menu de Testes</button>
+              <button class="btn btn-outline" data-goto="configuracao">⚙️ Configurar em 1 Clique</button>
+              <button class="btn btn-outline" data-goto="vibracao">📳 Testar Vibração</button>
+            </div>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-box">
+              <span class="stat-label">Saída Virtual</span>
+              <strong class="stat-value" id="statOutputMode">Xbox 360 (XInput)</strong>
+              <small id="statVigemHint">Compatível com Steam, Epic, Xbox Game Pass</small>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Taxa de Resposta</span>
+              <strong class="stat-value" id="statPolling">250 Hz (4 ms)</strong>
+              <small>Baixa latência USB / Bluetooth</small>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Suporte a Vibração</span>
+              <strong class="stat-value" id="statRumbleSupport">Verificando...</strong>
+              <small id="statLightbar">Cor da Barra de Luz: Azul</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Passo a Passo Rápido -->
+        <h3 class="section-heading">Configuração Rápida em 3 Passos</h3>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h4>Conecte seu Controle</h4>
+            <p>Plugue o cabo USB ou pareie via Bluetooth no Windows e aperte qualquer botão. Sem controle em mãos agora? Ative o <strong>Modo Controle Simulado</strong> no menu esquerdo.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h4>Escolha o Modelo Pronto</h4>
+            <p>Selecione uma predefinição pronta (<em>Padrão Xbox</em>, <em>FPS Competitivo</em>, <em>Corrida</em> ou <em>Nintendo Switch Invertido</em>) com um único clique.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h4>Teste Botões, Analógicos e Vibração</h4>
+            <p>Verifique se há "drift" (puxada sozinho) nos analógicos, confira todos os botões/gatilhos e sinta os motores de vibração antes de abrir o jogo.</p>
+          </div>
+        </div>
+
+        <!-- Seleção Rápida de Predefinições -->
+        <h3 class="section-heading">Perfis Prontos (1 Clique)</h3>
+        <div class="presets-grid" id="presetsContainer"></div>
+      </section>
+
+      <!-- ABA 2: FÁCIL CONFIGURAÇÃO -->
+      <section class="tab-panel" id="tab-configuracao">
+        <div class="panel-header">
+          <div>
+            <h2>Fácil Configuração do Controle</h2>
+            <p>Ajuste zonas mortas contra "drift", sensibilidade, cor do LED (PS4/PS5) e mapeamento de botões.</p>
+          </div>
+          <div class="header-btns">
+            <button id="resetProfileBtn" class="btn btn-outline">Restaurar Padrão</button>
+            <button id="saveProfileBtn" class="btn btn-primary">💾 Salvar Configuração</button>
+          </div>
+        </div>
+
+        <div class="config-grid">
+          <!-- Card Geral -->
+          <div class="card">
+            <h3>1. Tipo de Controle &amp; Saída no Windows</h3>
+            <div class="form-group">
+              <label for="cfgControllerType">Formato do seu Controle Físico</label>
+              <select id="cfgControllerType" class="select-control">
+                <option value="auto">Detectar Automaticamente (Recomendado)</option>
+                <option value="ps4">PlayStation 4 — DualShock 4</option>
+                <option value="ps5">PlayStation 5 — DualSense</option>
+                <option value="switch">Nintendo Switch Pro Controller</option>
+                <option value="generic">Gamepad USB / Bluetooth Genérico</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cfgOutputMode">Emular no Windows como</label>
+              <select id="cfgOutputMode" class="select-control">
+                <option value="xinput">Controle Xbox 360 (XInput — Máxima Compatibilidade)</option>
+                <option value="ds4">DualShock 4 Nativo (Jogos com ícones PlayStation)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="cfgPollingRate">Taxa de Atualização (Hz)</label>
+                <select id="cfgPollingRate" class="select-control">
+                  <option value="125">125 Hz (8 ms — Economia de Bateria)</option>
+                  <option value="250">250 Hz (4 ms — Equilibrado)</option>
+                  <option value="500">500 Hz (2 ms — Competitivo)</option>
+                  <option value="1000">1000 Hz (1 ms — Ultra Rápido USB)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="cfgLightbar">Cor do LED (PS4 / PS5)</label>
+                <div class="color-picker-wrap">
+                  <input type="color" id="cfgLightbar" value="#3b82f6" />
+                  <span id="cfgLightbarHex">#3B82F6</span>
+                </div>
+              </div>
+            </div>
+            <div class="toggles-list">
+              <label class="check-row">
+                <input type="checkbox" id="cfgTouchpadMouse" checked />
+                <span>Usar Touchpad do PS4/PS5 como Mouse no Windows</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="cfgSwapSticks" />
+                <span>Trocar Analógico Esquerdo pelo Direito (Acessibilidade)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Card Analógicos & Gatilhos -->
+          <div class="card">
+            <h3>2. Analógicos, Anti-Drift &amp; Gatilhos</h3>
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="cfgDeadzoneLeft">Zona Morta — Analógico Esquerdo (Anti-Drift)</label>
+                <strong id="valDeadzoneLeft">8%</strong>
+              </div>
+              <input type="range" id="cfgDeadzoneLeft" min="0" max="40" value="8" />
+              <small>Aumente se o personagem andar sozinho sem você tocar no analógico.</small>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="cfgDeadzoneRight">Zona Morta — Analógico Direito (Câmera/Mira)</label>
+                <strong id="valDeadzoneRight">8%</strong>
+              </div>
+              <input type="range" id="cfgDeadzoneRight" min="0" max="40" value="8" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="cfgSensLeft">Sensibilidade — Analógico Esquerdo</label>
+                <strong id="valSensLeft">100%</strong>
+              </div>
+              <input type="range" id="cfgSensLeft" min="50" max="150" value="100" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="cfgSensRight">Sensibilidade — Analógico Direito</label>
+                <strong id="valSensRight">100%</strong>
+              </div>
+              <input type="range" id="cfgSensRight" min="50" max="150" value="100" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="cfgTriggerDeadzone">Zona Morta dos Gatilhos (L2/LT e R2/RT)</label>
+                <strong id="valTriggerDeadzone">3%</strong>
+              </div>
+              <input type="range" id="cfgTriggerDeadzone" min="0" max="30" value="3" />
+            </div>
+
+            <div class="toggles-list two-col">
+              <label class="check-row">
+                <input type="checkbox" id="cfgInvertYLeft" />
+                <span>Inverter Eixo Y Esquerdo</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="cfgInvertYRight" />
+                <span>Inverter Eixo Y Direito (Voo/Câmera)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Mapeamento de Botões -->
+        <div class="card mt-card">
+          <div class="remap-header">
+            <div>
+              <h3>3. Mapeamento Fácil de Botões (Entrada Física ➔ Botão Xbox no Jogo)</h3>
+              <p>Clique em <strong>"Capturar no Controle"</strong> e aperte qualquer botão físico, ou escolha na lista ao lado.</p>
+            </div>
+            <button id="invertNintendoBtn" class="btn btn-outline btn-sm">🔄 Inverter A↔B e X↔Y (Padrão Nintendo)</button>
+          </div>
+          <div class="button-map-grid" id="buttonMapContainer"></div>
+        </div>
+      </section>
+
+      <!-- ABA 3: TESTE DE BOTÕES E ANALÓGICOS -->
+      <section class="tab-panel" id="tab-testes">
+        <div class="panel-header">
+          <div>
+            <h2>Menu de Testes — Botões, Gatilhos e Analógicos</h2>
+            <p>Aperte os botões e mova os analógicos em tempo real para testar precisão, curso dos gatilhos e circularidade.</p>
+          </div>
+          <div class="header-btns">
+            <button id="clearStickTrailBtn" class="btn btn-outline">Limpar Rastro dos Analógicos</button>
+          </div>
+        </div>
+
+        <!-- Barra de Controle Simulado (visível quando simulador está ativo) -->
+        <div class="sim-toolbar hidden" id="simToolbar">
+          <div class="sim-toolbar-head">
+            <strong>🕹️ Simulador Interativo Ativo:</strong>
+            <span>Clique ou segure os botões no desenho abaixo, ou use o teclado (<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Analógico Esq • <kbd>Setas</kbd> Analógico Dir • <kbd>Espaço</kbd>=✕/A • <kbd>Shift</kbd>=◯/B • <kbd>Q</kbd>/<kbd>E</kbd>=L2/R2)</span>
+          </div>
+        </div>
+
+        <div class="tester-layout">
+          <!-- Visualizador SVG do Controle -->
+          <div class="card controller-visual-card">
+            <div class="visual-top-bar">
+              <span class="pill-label" id="visualLabelsMode">Nomenclatura: PS4 / Xbox</span>
+              <span class="pill-label" id="activeButtonsCounter">Botões pressionados: 0</span>
+            </div>
+
+            <div class="svg-wrapper">
+              <svg id="gamepadSvg" viewBox="0 0 620 390" aria-label="Visualizador interativo do controle">
+                <!-- Barra de Luz PS4/PS5 -->
+                <rect id="svgLightbar" x="260" y="54" width="100" height="8" rx="4" fill="#3b82f6" />
+
+                <!-- Gatilhos Superiores L2/LT e R2/RT -->
+                <g class="svg-interactive" data-sim-btn="6">
+                  <rect id="svgBtn6" x="115" y="18" width="84" height="28" rx="9" class="ctrl-part" />
+                  <text x="157" y="37" class="ctrl-label">L2 / LT</text>
+                </g>
+                <g class="svg-interactive" data-sim-btn="7">
+                  <rect id="svgBtn7" x="421" y="18" width="84" height="28" rx="9" class="ctrl-part" />
+                  <text x="463" y="37" class="ctrl-label">R2 / RT</text>
+                </g>
+
+                <!-- Ombros L1/LB e R1/RB -->
+                <g class="svg-interactive" data-sim-btn="4">
+                  <rect id="svgBtn4" x="105" y="50" width="98" height="26" rx="8" class="ctrl-part" />
+                  <text x="154" y="68" class="ctrl-label">L1 / LB</text>
+                </g>
+                <g class="svg-interactive" data-sim-btn="5">
+                  <rect id="svgBtn5" x="417" y="50" width="98" height="26" rx="8" class="ctrl-part" />
+                  <text x="466" y="68" class="ctrl-label">R1 / RB</text>
+                </g>
+
+                <!-- Corpo Principal do Controle -->
+                <path d="M145 72 H475 C532 72 575 128 584 218 C591 290 564 352 516 356 C482 359 456 320 422 282 H198 C164 320 138 359 104 356 C56 352 29 290 36 218 C45 128 88 72 145 72 Z"
+                      class="ctrl-body" />
+
+                <!-- Touchpad Central -->
+                <g class="svg-interactive" data-sim-btn="17">
+                  <rect id="svgBtn17" x="225" y="78" width="170" height="72" rx="10" class="ctrl-touchpad" />
+                  <text x="310" y="118" class="ctrl-label-muted">TOUCHPAD</text>
+                </g>
+
+                <!-- Botões Share/Back, Options/Start e PS/Guide -->
+                <g class="svg-interactive" data-sim-btn="8">
+                  <rect id="svgBtn8" x="188" y="96" width="26" height="38" rx="12" class="ctrl-part" />
+                  <text x="201" y="149" class="ctrl-micro">SHARE</text>
+                </g>
+                <g class="svg-interactive" data-sim-btn="9">
+                  <rect id="svgBtn9" x="406" y="96" width="26" height="38" rx="12" class="ctrl-part" />
+                  <text x="419" y="149" class="ctrl-micro">OPTIONS</text>
+                </g>
+                <g class="svg-interactive" data-sim-btn="16">
+                  <circle id="svgBtn16" cx="310" cy="195" r="16" class="ctrl-part" />
+                  <text x="310" y="199" class="ctrl-micro">PS/X</text>
+                </g>
+
+                <!-- D-Pad (Setas Direcionais) -->
+                <g class="svg-interactive" data-sim-btn="12">
+                  <rect id="svgBtn12" x="126" y="116" width="32" height="34" rx="6" class="ctrl-part" />
+                  <text x="142" y="138" class="ctrl-label">▲</text>
+                </g>
+                <g class="svg-interactive" data-sim-btn="13">
+                  <rect id="svgBtn13" x="126" y="178" width="32" height="34" rx="6" class="ctrl-part" />
+                  <text x="142" y="200" class="ctrl-label">▼</text>
+                </g>
+                <g class="svg-interactive" data-sim-btn="14">
+                  <rect id="svgBtn14" x="93" y="148" width="34" height="32" rx="6" class="ctrl-part" />
+                  <text x="110" y="169" class="ctrl-label">◀</text>
+                </g>
+                <g class="svg-interactive" data-sim-btn="15">
+                  <rect id="svgBtn15" x="157" y="148" width="34" height="32" rx="6" class="ctrl-part" />
+                  <text x="174" y="169" class="ctrl-label">▶</text>
+                </g>
+
+                <!-- Botões de Ação (Triângulo/Y, Bolinha/B, Cruz/A, Quadrado/X) -->
+                <g class="svg-interactive" data-sim-btn="3">
+                  <circle id="svgBtn3" cx="478" cy="126" r="20" class="ctrl-part" />
+                  <text x="478" y="131" class="ctrl-label">△ / Y</text>
+                </g>
+                <g class="svg-interactive" data-sim-btn="1">
+                  <circle id="svgBtn1" cx="518" cy="164" r="20" class="ctrl-part" />
+                  <text x="518" y="169" class="ctrl-label">◯ / B</text>
+                </g>
+                <g class="svg-interactive" data-sim-btn="0">
+                  <circle id="svgBtn0" cx="478" cy="202" r="20" class="ctrl-part" />
+                  <text x="478" y="207" class="ctrl-label">✕ / A</text>
+                </g>
+                <g class="svg-interactive" data-sim-btn="2">
+                  <circle id="svgBtn2" cx="438" cy="164" r="20" class="ctrl-part" />
+                  <text x="438" y="169" class="ctrl-label">□ / X</text>
+                </g>
+
+                <!-- Analógico Esquerdo (LS / L3) -->
+                <circle cx="228" cy="240" r="40" class="stick-well" />
+                <g id="svgStickLeftGroup" class="svg-interactive" data-sim-btn="10">
+                  <circle id="svgBtn10" cx="228" cy="240" r="25" class="ctrl-stick" />
+                  <text x="228" y="245" class="ctrl-micro">L3</text>
+                </g>
+
+                <!-- Analógico Direito (RS / R3) -->
+                <circle cx="392" cy="240" r="40" class="stick-well" />
+                <g id="svgStickRightGroup" class="svg-interactive" data-sim-btn="11">
+                  <circle id="svgBtn11" cx="392" cy="240" r="25" class="ctrl-stick" />
+                  <text x="392" y="245" class="ctrl-micro">R3</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Barras de Curso dos Gatilhos L2/LT e R2/RT -->
+            <div class="triggers-bars">
+              <div class="trigger-meter">
+                <div class="meter-head">
+                  <span>Gatilho Esquerdo (L2 ➔ LT)</span>
+                  <strong id="valLT">0%</strong>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="barLT" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="trigger-meter">
+                <div class="meter-head">
+                  <span>Gatilho Direito (R2 ➔ RT)</span>
+                  <strong id="valRT">0%</strong>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="barRT" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Radar de Analógicos + Zona Morta -->
+          <div class="sticks-column">
+            <div class="card stick-radar-card">
+              <h4>Analógico Esquerdo (Movimento)</h4>
+              <div class="radar-row">
+                <canvas id="canvasLeftStick" width="170" height="170"></canvas>
+                <div class="axis-readout">
+                  <div><span>Bruto X:</span> <strong id="rawLX">0.000</strong></div>
+                  <div><span>Bruto Y:</span> <strong id="rawLY">0.000</strong></div>
+                  <div class="adapted-val"><span>Saída Xbox X:</span> <strong id="outLX">0.000</strong></div>
+                  <div class="adapted-val"><span>Saída Xbox Y:</span> <strong id="outLY">0.000</strong></div>
+                  <div><span>Erro Circular:</span> <strong id="driftStatusL" class="ok-txt">Estável</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card stick-radar-card">
+              <h4>Analógico Direito (Câmera / Mira)</h4>
+              <div class="radar-row">
+                <canvas id="canvasRightStick" width="170" height="170"></canvas>
+                <div class="axis-readout">
+                  <div><span>Bruto X:</span> <strong id="rawRX">0.000</strong></div>
+                  <div><span>Bruto Y:</span> <strong id="rawRY">0.000</strong></div>
+                  <div class="adapted-val"><span>Saída Xbox X:</span> <strong id="outRX">0.000</strong></div>
+                  <div class="adapted-val"><span>Saída Xbox Y:</span> <strong id="outRY">0.000</strong></div>
+                  <div><span>Erro Circular:</span> <strong id="driftStatusR" class="ok-txt">Estável</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grade Completa de Botões em Tempo Real -->
+        <div class="card mt-card">
+          <h3>Painel de Diagnóstico Individual dos Botões</h3>
+          <div class="diagnostic-buttons-grid" id="diagnosticButtonsGrid"></div>
+        </div>
+      </section>
+
+      <!-- ABA 4: TESTE DE VIBRAÇÃO -->
+      <section class="tab-panel" id="tab-vibracao">
+        <div class="panel-header">
+          <div>
+            <h2>Menu de Testes de Vibração (Dual Motor / Haptic)</h2>
+            <p>Teste separadamente o motor pesado (esquerdo), o motor rápido (direito) e efeitos reais de jogos se o seu controle tiver suporte.</p>
+          </div>
+          <div class="header-btns">
+            <button id="stopVibrationBtn" class="btn btn-danger">⏹ Parar Vibração Agora</button>
+          </div>
+        </div>
+
+        <div class="vibration-grid">
+          <!-- Controles de Intensidade e Duração -->
+          <div class="card">
+            <h3>Ajuste Manual dos Motores</h3>
+            <div class="cap-banner" id="vibrationCapabilityBanner">
+              Verificando suporte a vibração (Gamepad Haptic Actuator / XInput)...
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="vibLeftMotor">Motor Esquerdo — Impacto Forte / Grave (Baixa Frequência)</label>
+                <strong id="valVibLeft">80%</strong>
+              </div>
+              <input type="range" id="vibLeftMotor" min="0" max="100" value="80" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="vibRightMotor">Motor Direito — Vibração Fina / Aguda (Alta Frequência)</label>
+                <strong id="valVibRight">80%</strong>
+              </div>
+              <input type="range" id="vibRightMotor" min="0" max="100" value="80" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="vibDuration">Duração do Teste</label>
+                <strong id="valVibDuration">1.0 segundo</strong>
+              </div>
+              <input type="range" id="vibDuration" min="200" max="4000" step="100" value="1000" />
+            </div>
+
+            <div class="vib-manual-btns">
+              <button id="btnTestLeftMotor" class="btn btn-outline">◀ Testar Só Esquerdo</button>
+              <button id="btnTestBothMotors" class="btn btn-primary">📳 Vibrar Ambos os Motores</button>
+              <button id="btnTestRightMotor" class="btn btn-outline">Testar Só Direito ▶</button>
+            </div>
+          </div>
+
+          <!-- Visualizador Gráfico dos Motores + Padrões de Jogo -->
+          <div class="card">
+            <h3>Efeitos de Jogos &amp; Monitor de Vibração</h3>
+
+            <div class="motors-visualizer" id="motorsVisualizerBox">
+              <div class="motor-unit">
+                <div class="motor-wheel" id="wheelLeft">
+                  <div class="motor-weight heavy"></div>
+                </div>
+                <span>Motor Forte (Esq)</span>
+                <strong id="liveMotorLeft">0%</strong>
+              </div>
+              <div class="motor-unit">
+                <div class="motor-wheel" id="wheelRight">
+                  <div class="motor-weight light"></div>
+                </div>
+                <span>Motor Rápido (Dir)</span>
+                <strong id="liveMotorRight">0%</strong>
+              </div>
+            </div>
+
+            <h4 class="sub-heading">Simular Efeitos de Jogos:</h4>
+            <div class="patterns-grid">
+              <button class="pattern-btn" data-pattern="explosion">💥 Explosão Pesada</button>
+              <button class="pattern-btn" data-pattern="engine">🏎️ Motor Acelerando</button>
+              <button class="pattern-btn" data-pattern="heartbeat">💓 Batimento Cardíaco</button>
+              <button class="pattern-btn" data-pattern="damage">⚔️ Golpe / Dano Duplo</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 5: SOBRE & LICENÇA -->
+      <section class="tab-panel" id="tab-sobre">
+        <div class="about-grid">
+          <div class="card">
+            <h2>Sobre o ControlerGameWindows</h2>
+            <p class="lead-text">
+              Aplicativo para Windows desenvolvido em Português para adaptar controles de videogame
+              (PS4, PS5, Switch, Gamepads USB/Bluetooth) de forma simples, rápida e com diagnóstico completo.
+            </p>
+            <ul class="meta-list">
+              <li><span>Nome do Projeto:</span> <strong>ControlerGameWindows</strong></li>
+              <li><span>Desenvolvedor:</span> <strong>Leonardo Marcelino e Inteligência artificial</strong></li>
+              <li><span>Data do começo do desenvolvimento:</span> <strong>27/11/2026</strong></li>
+              <li><span>Idioma Nativo:</span> <strong>Português (Brasil)</strong></li>
+              <li><span>Custo:</span> <strong>100% Gratuito (Venda Estritamente Bloqueada)</strong></li>
+            </ul>
+
+            <div class="official-links-box">
+              <h4>🔗 Únicos Locais Oficiais e Autorizados para Download</h4>
+              <p>Por determinação da licença deste software, este projeto <strong>jamais pode ser vendido</strong> e deve ser baixado exclusivamente pelos links abaixo:</p>
+              <div class="official-btns">
+                <a class="btn btn-primary" href="https://github.com/lleonardo553/ControlerGameWindows" target="_blank" rel="noopener noreferrer">
+                  📦 Repositório Oficial no GitHub
+                </a>
+                <a class="btn btn-accent" href="https://lleonardo553.netlify.app/" target="_blank" rel="noopener noreferrer">
+                  🌐 Site Oficial do Criador
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>📜 Licença Oficial (Bloqueio de Venda e Distribuição Exclusiva)</h3>
+            <pre class="license-viewer" id="licenseViewer">Carregando texto oficial da licença...</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Notificação Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
