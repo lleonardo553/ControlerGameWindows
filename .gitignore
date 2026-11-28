@@ -1,0 +1,37 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+build/
+out/
+release/
+*.exe
+*.msi
+*.AppImage
+*.deb
+*.dmg
+
+# Python / Backend
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.spec
+*.egg-info/
+
+# Logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local User Profiles (Runtime overrides)
+user_profiles.local.json
